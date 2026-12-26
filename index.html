@@ -207,7 +207,10 @@ summary{padding:12px;gap:7px}summary span{gap:6px}.field{margin-top:15px}
 @media(min-width:861px){#stage{top:min(20px,calc(100vh - var(--tall,680px) - 16px))}}
 
 /* Address book in the editor */
-#kidsHelp{display:block;color:var(--muted);font:400 12px/1.45 var(--sans);margin-top:5px}
+.wpWhatsApp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:14px;min-height:48px;padding:10px 12px;text-decoration:none;background:#107353;color:white;font:700 16px var(--sans);margin-top:12px}
+.wpWhatsApp:hover{background:#09583e}
+.wpWhatsApp:disabled{opacity:.65}
+#shortChoice{display:flex;align-items:center;gap:7px;cursor:pointer;margin:0 0 12px;font-weight:500;font-size:14px}#shortLink{accent-color:#217568;height:17px;width:17px;margin:0}#kidsHelp{display:block;color:var(--muted);font:400 12px/1.45 var(--sans);margin-top:5px}
 #kidsHelp b{font-weight:700;color:var(--ink);white-space:nowrap}
 #recipients{display:flex;align-items:center;gap:8px;margin:-6px 0 12px;flex-wrap:wrap}
 #recipientPicker{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
@@ -282,8 +285,9 @@ summary{padding:12px;gap:7px}summary span{gap:6px}.field{margin-top:15px}
 <label class="sel"><span data-i="globe"></span><select id="lang" aria-label="Wish language"><option value="en">English</option><option value="de">Deutsch</option><option value="ml">മലയാളം</option></select><span data-i="down"></span></label>
 <label class="toggle"><input id="game" type="checkbox" checked><span class="switch"></span><span id="gameTitle">Name game</span></label><button id="gameHelp" type="button" aria-label="About the name game" data-i="help"></button>
 </div>
-<button class="primary" type="submit" data-i="send"><span id="batchShareLabel">Share wish</span></button>
-<p class="notice" data-i="info">Anyone with the link can read all the details. Share it privately.</p>
+<label id="shortChoice"><input type="checkbox" id="shortLink" checked> Create a short link</label><button class="primary" type="submit" data-i="send"><span id="batchShareLabel">Share wish</span></button>
+<button type="submit" id="waSend" class="wpWhatsApp"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.2 17.7a9.5 9.5 0 1 1 3.2 2.8L2 22z"/><path stroke="none" fill="currentColor" d="M8 6.7c.5-.3 1-.2 1.3.4l1 2.1c.2.4-.2 1-.9 1.7.7 1.6 2 2.7 3.6 3.4.5-.4 1-1.6 1.6-1.3l2.4 1.1c.9.4.1 2-.4 2.4-1.9 1.6-5.5-.6-7.5-2.6C7 11.7 5.4 8.6 8 6.7Z"/></svg>Send via WhatsApp</button>
+<p class="notice" data-i="info">Short links save an encrypted copy on Supabase. Anyone with the link can read every entry. Share privately.</p>
 </form>
 <aside id="stage">
 <svg class="postlines" viewBox="0 0 165 130" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2.1" transform="rotate(-19 80 70)"><path d="M-20 45q32-20 64-1t64 0m-128 10q32-20 64-1t64 0m-128 10q32-20 64-1t64 0m-128 10q32-20 64-1t64 0"/><circle cx="118" cy="50" r="37"/><circle cx="118" cy="50" r="29" stroke-dasharray="3 3"/><path d="M118 66Q85 38 107 38q6 0 11 7q6-10 14-6q15 9-14 27Z"/></g></svg>
@@ -1606,7 +1610,7 @@ body.preview .hero:has(#panelCheck:not([hidden])) .hero-inner{padding-top:52px}
   var $ = function(id){ return document.getElementById(id); };
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Each visit uses only the entries in this link, never a global address book.
+  // Each visit uses only this wish, never a global address book.
   const W=window.frameElement.wish, X=W.X,L=W.L;
   let candidates=[], previousField='', chosen=null, busy=false;
   const title=document.querySelector('.hero-head h1');
@@ -2829,6 +2833,7 @@ function updatePicker(){
  }else $('pick').replaceChildren()
 }
 function resetBook(){
+ cachedWish=null;
  drafts=[];editIndex=0;$('useSame').checked=true;updatePicker()
 }
 function parseNames(s){return s.split(/[,;،\n\r]+/u).map(clean).filter(Boolean)}
@@ -3077,7 +3082,7 @@ function confirmChange(heading,note,cta,callback){
  $('body').querySelector('p').textContent=note;$('confirm').textContent=cta;
  $('confirm').onclick=()=>{modal.close();callback()};$('cancel').onclick=()=>modal.close()
 }
-$('how').onclick=()=>dialog('How it works','<ol><li><b>Pick an occasion.</b> Use the suggested message or write your own in any language.</li><li><b>Personalise the card.</b> Select <b>Add recipients</b> to paste a list. Use the Editing menu for each person’s family details. Separate children’s names with commas. The language menu changes the card, suggestions and game. Your own text stays as written.</li><li><b>Try the preview.</b> The optional game asks for the recipient’s name and, if possible, one question about their details.</li><li><b>Share your link.</b> For a group, send the same link to everyone. They enter their own name. Two people with the same name can be told apart by their partner, place or another family member. Anyone with a group link can read all the entries. The recipient can make a new wish from a blank form.</li></ol><p>Anyone with a link can open it and read the details. The game is for fun. Use only information you have permission to share. Links are snapshots and cannot be revoked here.</p>');
+$('how').onclick=()=>dialog('How it works','<ol><li><b>Pick an occasion.</b> Use the suggested message or write your own in any language.</li><li><b>Personalise the card.</b> Select <b>Add recipients</b> to paste a list. Use the Editing menu for each person’s family details. Separate children’s names with commas. The language menu changes the card, suggestions and game. Your own text stays as written.</li><li><b>Try the preview.</b> The optional game asks for the recipient’s name and, if possible, one question about their details.</li><li><b>Share your link.</b> For a group, send the same link to everyone. They enter their own name. Two people with the same name can be told apart by their partner, place or another family member. Anyone with a group link can read all the entries. Choose Send via WhatsApp to pick a chat and review the message. Short links use encrypted storage on Supabase. Uncheck Create a short link for a regular link without cloud storage.</li></ol><p>Anyone with a link can open it and read the details. The game is for fun. Use only information you have permission to share. Links are snapshots and cannot be revoked here.</p>');
 $('gameHelp').onclick=()=>drafts.length>1?dialog('The family quiz','<p>Everyone on the list enters their name. With the quiz on, they answer one question based on their details if available. If two people share a name, we always ask a question that tells them apart.</p><p>Anyone with this link can see all the details. This game is for fun.</p>'):dialog('The name game','<p>Your recipient enters their first name to open the card. If you add a place, partner, children, siblings or parents, they also get a short multiple-choice question.</p><p>They can skip the game at any time. It does not protect the information in the link.</p><p>Turn this off for a simple tap-to-open greeting.</p>');
 $('restart').setAttribute('aria-label','Start over');
 $('restart').onclick=()=>confirmChange('Start over?','This clears the current wish and all the details you entered.','Start over',()=>{reset(false);stopMusic()});
@@ -3105,7 +3110,7 @@ $('listen').onclick=$('sound').onclick=()=>audio.paused?startMusic(reading?.them
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)audio.pause();else if(soundWanted)startMusic(track)
 });
-// The URL fragment is a portable, readable snapshot. Never store it in a database.
+// Keep the original self-contained wish format for compatibility and fallback.
 function pack(d){
  const bytes=new TextEncoder().encode(JSON.stringify([1,d.theme,d.lang,+d.game,...fields.map(k=>d[k])]));
  return '#w='+btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'')
@@ -3147,13 +3152,97 @@ function download(d){
  picture.querySelector('button').setAttribute('aria-label',close);
  file.textContent=label;icon(file,'download');picture.showModal()
 }
-function shareDialog(d,list=[d],encoded=pack(d)){
+const wpHost='https://mrmwrjuaftlpjkfwbiau.supabase.co',wpPublic='sb_publishable_u1O72bzt0Vd8vowtLvf9VA_VhE_uuMX';
+async function rpc(method,params,token){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),13000);
+ try{
+  const headers={'Content-Type':'application/json',apikey:wpPublic};
+  if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(wpHost+'/rest/v1/rpc/'+method,{method:'POST',headers,body:JSON.stringify(params),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw Error('offline');
+  return await response.json()
+ }finally{clearTimeout(timeout)}
+}
+function urlDecode(s){
+ return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))
+}
+async function wishKey(bytes){
+ const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ const k=Array.from(hash,v=>v.toString(16).padStart(2,'0')).join('');
+ const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
+ return {key,k}
+}
+async function shorten(encoded,token){
+ const bytes=crypto.getRandomValues(new Uint8Array(16));
+ const {key,k}=await wishKey(bytes);
+ const iv=crypto.getRandomValues(new Uint8Array(12));
+ const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(encoded));
+ const blob=new Uint8Array(12+cipher.byteLength);
+ blob.set(iv);blob.set(new Uint8Array(cipher),12);
+ const p=asUrlBytes(blob);
+ if(p.length>65536)throw Error('large');
+ if(await rpc('save_wish',{k,p},token)!==true)throw Error('quota');
+ return '#s='+asUrlBytes(bytes)
+}
+async function expandShort(fragment){
+ if(!/^#s=[A-Za-z0-9_-]{22}$/.test(fragment))throw Error('missing');
+ const bytes=urlDecode(fragment.slice(3));
+ if(asUrlBytes(bytes)!==fragment.slice(3))throw Error('missing');
+ const {key,k}=await wishKey(bytes);
+ const data=await rpc('open_wish',{k});
+ if(typeof data!=='string'||data.length>65536)throw Error('missing');
+ const blob=urlDecode(data);
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12)},key,blob.slice(12));
+ return new TextDecoder('utf-8',{fatal:true}).decode(plain)
+}
+
+function whatsAppURL(link,d){
+ const text=copy[d.lang].from(d.from)+' ✨\n'+link;
+ return 'https://wa.me/?text='+encodeURIComponent(text)
+}
+function shareWindow(){
+ const w=window.open('about:blank','_blank');
+ if(w){
+  w.opener=null;
+  w.document.title='Wishpost';
+  w.document.body.textContent='Preparing your WhatsApp message…';
+  w.document.body.style.cssText='font:18px system-ui;text-align:center;padding:16vh 12px;color:#16483d;background:#fcfaf5';
+ }
+ return w
+}
+let cachedWish=null;
+async function prepareLink(d,list,direct){
+ const online=['http:','https:'].includes(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+ const useCloud=online&&$('shortLink').checked;
+ let w=null;
+ if(direct&&online)try{w=shareWindow()}catch{}
+ try{
+  const full=list.length===1?pack(d):await groupPack(list);
+  let code=full,status='';
+  if(useCloud){
+   try{
+    code=cachedWish?.full===full?cachedWish.code:await shorten(full);
+    cachedWish={full,code};
+    status='Short link ready.'
+   }catch(error){
+    status=error.message==='large'?'This wish is too large for a short link. Here’s the regular link.':error.message==='quota'?'The short-link limit was reached. Here’s the regular link.':'The short-link service is unavailable. Here’s the regular link.'
+   }
+  }
+  if(reading||modal.open)return;
+  shareDialog(d,list,code,status);
+  if(w&&!w.closed&&(!useCloud||code.startsWith('#s='))&&$('url').value.length<=2000){
+   try{w.location.replace($('waLink').href);w=null}catch{}
+  }
+ }finally{if(w&&!w.closed)w.close()}
+}
+
+function shareDialog(d,list=[d],encoded=pack(d),status=""){
  const batch=list.length>1;
  const online=['http:','https:'].includes(location.protocol)&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  const link=location.href.split('#')[0].split('?')[0]+encoded;
  const sharing=online&&!!navigator.share;
  dialog('Your wish is ready', '<p id="prepared"></p>'+
- (online?'<div class="copyline"><input id="url" aria-label="Wish link" type="text" readonly><button id="copyBtn">Copy</button></div><p id="warn">Anyone with this link can see the details, including quiz answers. Share it privately.</p>':'<p>This is a local copy. Save a picture to send now. To share interactive links, open the creator on your published website.</p><a id="localTest" class="try" target="_blank" rel="noopener noreferrer">Test this wish locally ↗</a>')+
+ (online?'<div class="copyline"><input id="url" aria-label="Wish link" type="text" readonly><button id="copyBtn">Copy</button></div><a class="wpWhatsApp" id="waLink" target="_blank" rel="noopener noreferrer">Send via WhatsApp</a><p id="warn">Anyone with this link can see the details, including quiz answers. Share it privately.</p>':'<p>This is a local copy. Save a picture to send now. To share interactive links, open the creator on your published website.</p><a id="localTest" class="try" target="_blank" rel="noopener noreferrer">Test this wish locally ↗</a>')+
  (sharing?'<button class="primary" id="sendIt">Share link</button>':'')+
  '<div class="row"><button id="png" class="outline">Save image</button><button id="checkCard" class="outline">Preview</button></div><button id="another" class="end">Make another wish</button>');
  $('prepared').textContent=online?'Send the link to '+d.to+'. Edits you make later won’t change this link.':'Your card for '+d.to+' is ready.';
@@ -3165,9 +3254,10 @@ function shareDialog(d,list=[d],encoded=pack(d)){
   $('another').textContent='Start a new list'
  }
  if(d.theme==='x')$('prepared').textContent+=' The link plays Santa’s animation. The saved image is a still card.';
+ if(status&&online)$('prepared').textContent=status+' '+$('prepared').textContent;
  if(!online)$('localTest').href=link;
  if(online){
-  $('url').value=link;$('url').onclick=()=>$('url').select();icon($('copyBtn'),'copy');
+  $('waLink').href=whatsAppURL(link,d);$('url').value=link;$('url').onclick=()=>$('url').select();icon($('copyBtn'),'copy');
   $('copyBtn').onclick=async()=>{
    try{await navigator.clipboard.writeText(link)}catch(e){
     $('url').focus();$('url').select();
@@ -3193,11 +3283,14 @@ $('build').onsubmit=e=>{
  e.preventDefault();const d=values();
  for(const k of ['to','from','message'])if(!d[k]){$(k).setCustomValidity('Please fill in this field.');$(k).reportValidity();return}
  const list=entryList();if(!checkList(list))return;
- if(list.length===1){shareDialog(d);return}
- const btn=$('build').querySelector('[type=submit]');btn.disabled=true;
- groupPack(list).then(code=>{if(!reading&&!modal.open)shareDialog(d,list,code)})
- .catch(()=>dialog('This list is too long','<p>Try a shorter message or split the names into smaller groups.</p>'))
- .finally(()=>{btn.disabled=false})
+ const direct=e.submitter?.id==='waSend';
+ const btn=$('build').querySelector('[type=submit]');
+ if(btn.disabled)return;
+ btn.disabled=$('waSend').disabled=true;
+ const label=$('batchShareLabel'),before=label.textContent;
+ label.textContent='Preparing link…';
+ prepareLink(d,list,direct).catch(()=>dialog('Couldn’t create this link','<p>Try a shorter message or fewer names.</p>'))
+ .finally(()=>{btn.disabled=$('waSend').disabled=false;label.textContent=before})
 };
 function shuffle(arr){
  const a=arr.slice();for(let j=a.length-1;j>0;j--){let n=Math.floor(Math.random()*(j+1));[a[n],a[j]]=[a[j],a[n]]}return a
@@ -3358,7 +3451,21 @@ async function route(){
  if(modal.open)modal.close();
  if(!location.hash){if(knownLink)reset(false);knownLink=false;return}
  try{
-  const list=/^#[gz]=/.test(here)?await groupUnpack(here):[unpack(here)];
+  let payload=here;
+  if(here.startsWith('#s=')){
+   document.body.classList.remove('loading');
+   dialog('Opening your wish…','<p>Loading your greeting.</p>');
+   try{payload=await expandShort(here)}
+   catch(error){
+    if(here!==location.hash||!modal.open)return;
+    const missing=error.message==='missing'||error.name==='OperationError';
+    dialog(missing?'Wish not found':'Couldn’t load your wish', '<p>'+(missing?'Check that you have the complete link.':'The connection or the wish service may be unavailable. Please try again.')+'</p><button class="primary" id="retryWish">Try again</button><button class="end" id="newLink">Create a wish</button>');
+    $('retryWish').onclick=route;$('newLink').onclick=()=>{modal.close();makeOwn()};return
+   }
+   if(here!==location.hash||!modal.open)return;
+   modal.close()
+  }
+  const list=/^#[gz]=/.test(payload)?await groupUnpack(payload):[unpack(payload)];
   if(here!==location.hash)return;
   knownLink=true;reset(false);showReader(list[0],false,list)
  }catch(e){

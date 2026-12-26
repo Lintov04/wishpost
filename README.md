@@ -19,7 +19,11 @@ For just one card, fill in **To** directly. The name game can be skipped or turn
 
 **Anyone who has the link can read every entry in it**, including quiz answers. Use nicknames and avoid private details, particularly about children. The game is for fun. It does not verify identity.
 
-The creator starts blank. There is no address book, account or database. The text and optional details are encoded in the URL after `#`. They are not encrypted. Anyone with the link can copy, change or forward the contents. Browser history and chat applications may retain the link. The web host can log normal site requests.
+Short links use Supabase. Wishpost encrypts the greeting in your browser and puts the key in the link after `#s=`. Anyone with the full link can open all the details. WhatsApp receives the link when you choose **Send via WhatsApp**. Pick a chat and review the message before sending.
+
+Uncheck **Create a short link** to use an unencrypted regular link that carries the complete wish without database storage. Older links still work. Browser history and chat applications can retain links.
+
+The site shares a limit of 40 new short links per calendar minute. A short link can store up to 64 KiB of encoded data. The service stops new saves at a 128 MiB storage budget including a per-record allowance. Opening a wish uses bandwidth separately. If saving fails, the editor offers a regular link.
 
 Each link captures the current wishes. Later edits do not change sent links, and individual links cannot be revoked here. If an app cuts off a long link, try smaller groups. Test the copied link before sending it.
 
